@@ -263,6 +263,120 @@ if(closeBtn){
     handleScroll();
 });
 
+const petDom = document.querySelector('.ip-pet');
+const petImg = document.querySelector('.pet-img');
+const bubble = document.querySelector('.pet-bubble');
+const bubbleText = document.querySelector('.bubble-text');
+const bubbleClose = document.querySelector('.bubble-close');
+const petAudio = document.getElementById('petAudio');
+
+//待机图片 + 点击切换表情图片列表，对应你准备的图片文件名
+const imgList = [
+  "./assets/images/ip-pet/idle.png",
+  "./assets/images/ip-pet/face1.png",
+  "./assets/images/ip-pet/face2.png",
+  "./assets/images/ip-pet/face3.png",
+];
+
+//=====在这里新增音频数组，顺序跟上面图片、下面文案严格一一对应=====
+const audioList = [
+  "./assets/images/IP-click-audio/audio01.mp3",
+  "./assets/images/IP-click-audio/audio02.mp3",
+  "./assets/images/IP-click-audio/audio03.mp3",
+  "./assets/images/IP-click-audio/audio04.mp3",
+];
+
+//寄语 / 抗洪知识库，可以自己随便增删内容
+const messageList = [
+  "传承抗洪精神，铭记荆江分洪历史",
+  "行走长江，讲好红色故事",
+  "荆江分洪，是一代人奋斗的记忆",
+  "江河安澜，是无数先辈共同的记忆"
+];
+
+let petTimer = null;
+
+let idleImg = imgList[0];
+
+petDom.addEventListener('click',function(){
+    if(petTimer){
+        clearTimeout(petTimer);
+    }
+    const ranIndex = Math.floor(Math.random() * imgList.length);
+    petImg.src = imgList[ranIndex];
+    bubbleText.innerText = messageList[ranIndex];
+
+    petAudio.src = audioList[ranIndex];
+    petAudio.currentTime = 0;
+
+    bubble.classList.add('show');
+    petAudio.play().catch(err=>console.log("播放失败",err));
+
+    petTimer = setTimeout(()=>{
+        bubble.classList.remove('show');
+        petImg.src = idleImg;
+    }, 10000);
+});
+
+//气泡关闭按钮
+bubbleClose.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(petTimer){
+        clearTimeout(petTimer);
+    }
+    bubble.classList.remove('show');
+    petImg.src = idleImg;
+});
+
+
+//====【重要适配坑点】当图片放大弹窗打开时，降低IP层级，防止IP盖弹窗====
+//你之前图片弹窗的class名字，如果你的弹窗类名不是modal，就把下面.modal改成你实际弹窗class名称
+const modalEl = document.querySelector('.modal');
+if(modalEl){
+  const observer = new MutationObserver((mutations)=>{
+    for(let item of mutations){
+      if(item.target.classList.contains('active')){
+        petDom.style.zIndex = "880";
+      }else{
+        petDom.style.zIndex = "998";
+      }
+    }
+  });
+  observer.observe(modalEl, {attributes:true, attributeFilter:["class"]});
+}
+
+const bgmAudio = document.getElementById('bgmAudio');
+let bgmStarted = false;
+
+document.addEventListener('click',function(){
+  if(!bgmStarted){
+    bgmStarted = true;
+    bgmAudio.volume = 0.7; //音量0‑1，调小一点，避免太吵
+    bgmAudio.play().catch(e=>console.log(e));
+  }
+},{once:true}); //once:true 只执行一次
+
+const bgAudio = document.querySelector('#bgmAudio');
+const videoCards = document.querySelectorAll('.video-card');
+
+videoCards.forEach(card => {
+  card.addEventListener('mouseenter', () => {
+    // BGM正在播放才暂停，原本暂停就不动
+    if (!bgAudio.paused) {
+      bgAudio.dataset.wasPlay = "1";
+      bgAudio.pause();
+    }
+  });
+
+  card.addEventListener('mouseleave', () => {
+    if (bgAudio.dataset.wasPlay === "1") {
+      bgAudio.play();
+      bgAudio.dataset.wasPlay = "0";
+    }
+  });
+});
+
+
     // 初始化
     handleScroll();
 });
