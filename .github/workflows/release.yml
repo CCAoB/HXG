@@ -17,20 +17,50 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch installer from CloudBase
+      - name: Fetch installer from official source
         shell: bash
         run: |
           set -euo pipefail
           URL='https://brjk-d4g3up8or38fdad64-1490557983.tcloudbaseapp.com/release/%E8%8E%AB%E5%B1%BF-0.1-stable-%E4%BE%BF%E6%90%BA%E7%89%88.exe'
           OUT='moyu-0.1-stable.exe'
-          echo "Downloading installer from official CloudBase source..."
-          curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 -o "$OUT" "$URL"
+          echo "Downloading installer..."
+          curl -fL --retry 5 --retry-delay 8 --connect-timeout 30 --max-time 900 -o "$OUT" "$URL"
           echo "Verifying SHA256..."
-          echo 'a6fd6f8f76f31c26149a48920fa4b44f609f8bbcaa5d2ecbc7faba0745f5793e  '$OUT | sha256sum -c -
+          echo '202de63e139eb3aa68f5f218703f129ecfd514337041db40a96d19dff7ddb519  '$OUT | sha256sum -c -
           echo "Verifying size..."
           SIZE=$(stat -c%s "$OUT")
-          test "$SIZE" = '86290374' || { echo "Size mismatch: $SIZE"; exit 1; }
+          test "$SIZE" = '86282717' || { echo "Size mismatch: $SIZE"; exit 1; }
           echo "Asset ready: $SIZE bytes"
+
+      - name: Write version manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > version.json <<'JSON'
+          {
+            "app": "莫屿",
+            "version": "0.1.0",
+            "channel": "stable",
+            "homepage": "https://moiyu.top",
+            "downloadPage": "https://moiyu.top/download.html",
+            "minSchema": 3,
+            "notes": [
+              "v0.1 stable：修复空白新章丢稿、全书审阅死锁、规范TXT导出、AI失败缓存、缓存签名、模型切换越权等",
+              "统一显示版本为 0.1.0；重做版本与更新面板；下载进度可见"
+            ],
+            "mirrors": [
+              "https://gh-proxy.com/https://github.com/CCAoB/HXG/releases/download/v0.1-stable/moyu-0.1-stable.exe",
+              "https://ghfast.top/https://github.com/CCAoB/HXG/releases/download/v0.1-stable/moyu-0.1-stable.exe"
+            ],
+            "artifact": {
+              "name": "moyu-0.1-stable.exe",
+              "url": "moyu-0.1-stable.exe",
+              "sha256": "202de63e139eb3aa68f5f218703f129ecfd514337041db40a96d19dff7ddb519",
+              "size": 86282717
+            }
+          }
+          JSON
+          echo "Manifest written."
 
       - name: Create or update release
         uses: softprops/action-gh-release@v2
@@ -38,7 +68,9 @@ jobs:
           tag_name: v0.1-stable
           name: 莫屿 v0.1 stable
           body_path: RELEASE_NOTES.md
-          files: moyu-0.1-stable.exe
+          files: |
+            moyu-0.1-stable.exe
+            version.json
           generate_release_notes: false
           fail_on_unmatched_files: true
         env:
