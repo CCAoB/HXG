@@ -26,10 +26,10 @@ jobs:
           echo "Downloading installer..."
           curl -fL --retry 5 --retry-delay 8 --connect-timeout 30 --max-time 900 -o "$OUT" "$URL"
           echo "Verifying SHA256..."
-          echo '202de63e139eb3aa68f5f218703f129ecfd514337041db40a96d19dff7ddb519  '$OUT | sha256sum -c -
+          echo '2ebf918cce9bfb438f61487e0e640c514e290d49288f4dba2001dbea1212bee1  '$OUT | sha256sum -c -
           echo "Verifying size..."
           SIZE=$(stat -c%s "$OUT")
-          test "$SIZE" = '86282717' || { echo "Size mismatch: $SIZE"; exit 1; }
+          test "$SIZE" = '86287551' || { echo "Size mismatch: $SIZE"; exit 1; }
           echo "Asset ready: $SIZE bytes"
 
       - name: Write version manifest
@@ -55,8 +55,8 @@ jobs:
             "artifact": {
               "name": "moyu-0.1-stable.exe",
               "url": "moyu-0.1-stable.exe",
-              "sha256": "202de63e139eb3aa68f5f218703f129ecfd514337041db40a96d19dff7ddb519",
-              "size": 86282717
+              "sha256": "2ebf918cce9bfb438f61487e0e640c514e290d49288f4dba2001dbea1212bee1",
+              "size": 86287551
             }
           }
           JSON
