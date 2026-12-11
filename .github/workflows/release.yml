@@ -22,14 +22,14 @@ jobs:
         run: |
           set -euo pipefail
           URL='https://brjk-d4g3up8or38fdad64-1490557983.tcloudbaseapp.com/release/%E8%8E%AB%E5%B1%BF-0.1-stable-%E4%BE%BF%E6%90%BA%E7%89%88.exe'
-          OUT='moyu-0.1-stable.exe'
+          OUT='moyu-0.1.exe'
           echo "Downloading installer..."
           curl -fL --retry 5 --retry-delay 8 --connect-timeout 30 --max-time 900 -o "$OUT" "$URL"
           echo "Verifying SHA256..."
-          echo '2ebf918cce9bfb438f61487e0e640c514e290d49288f4dba2001dbea1212bee1  '$OUT | sha256sum -c -
+          echo '69fe993d68387e3c2b9f391c96e6b262fa930507bcefe89fbd70c95e236fa121  '$OUT | sha256sum -c -
           echo "Verifying size..."
           SIZE=$(stat -c%s "$OUT")
-          test "$SIZE" = '86287551' || { echo "Size mismatch: $SIZE"; exit 1; }
+          test "$SIZE" = '86283686' || { echo "Size mismatch: $SIZE"; exit 1; }
           echo "Asset ready: $SIZE bytes"
 
       - name: Write version manifest
@@ -49,14 +49,14 @@ jobs:
               "统一显示版本为 0.1.0；重做版本与更新面板；下载进度可见"
             ],
             "mirrors": [
-              "https://gh-proxy.com/https://github.com/CCAoB/HXG/releases/download/v0.1-stable/moyu-0.1-stable.exe",
-              "https://ghfast.top/https://github.com/CCAoB/HXG/releases/download/v0.1-stable/moyu-0.1-stable.exe"
+              "https://gh-proxy.com/https://github.com/CCAoB/HXG/releases/download/v0.1/moyu-0.1.exe",
+              "https://ghfast.top/https://github.com/CCAoB/HXG/releases/download/v0.1/moyu-0.1.exe"
             ],
             "artifact": {
-              "name": "moyu-0.1-stable.exe",
-              "url": "moyu-0.1-stable.exe",
-              "sha256": "2ebf918cce9bfb438f61487e0e640c514e290d49288f4dba2001dbea1212bee1",
-              "size": 86287551
+              "name": "moyu-0.1.exe",
+              "url": "moyu-0.1.exe",
+              "sha256": "69fe993d68387e3c2b9f391c96e6b262fa930507bcefe89fbd70c95e236fa121",
+              "size": 86283686
             }
           }
           JSON
@@ -65,11 +65,11 @@ jobs:
       - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1-stable
+          tag_name: v0.1
           name: 莫屿 v0.1 stable
           body_path: RELEASE_NOTES.md
           files: |
-            moyu-0.1-stable.exe
+            moyu-0.1.exe
             version.json
           generate_release_notes: false
           fail_on_unmatched_files: true
