@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          URL='https://brjk-d4g3up8or38fdad64-1490557983.tcloudbaseapp.com/release/%E8%8E%AB%E5%B1%BF-0.1-stable-%E4%BE%BF%E6%90%BA%E7%89%88.exe'
+          URL='https://brjk-d4g3up8or38fdad64-1490557983.tcloudbaseapp.com/release/moyu-0.1.exe'
           OUT='moyu-0.1.exe'
           echo "Downloading installer..."
           curl -fL --retry 5 --retry-delay 8 --connect-timeout 30 --max-time 900 -o "$OUT" "$URL"
