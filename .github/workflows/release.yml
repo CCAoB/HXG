@@ -21,15 +21,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          URL='https://brjk-d4g3up8or38fdad64-1490557983.tcloudbaseapp.com/release/moyu-0.1.exe'
-          OUT='moyu-0.1.exe'
+          # 中转源统一用 ASCII 文件名，避免 URL 编码的中文名漏替换导致 sha256sum 失败
+          URL='https://brjk-d4g3up8or38fdad64-1490557983.tcloudbaseapp.com/release/moyu-0.1.5.exe'
+          OUT='moyu-0.1.5.exe'
           echo "Downloading installer..."
           curl -fL --retry 5 --retry-delay 8 --connect-timeout 30 --max-time 900 -o "$OUT" "$URL"
           echo "Verifying SHA256..."
-          echo '69fe993d68387e3c2b9f391c96e6b262fa930507bcefe89fbd70c95e236fa121  '$OUT | sha256sum -c -
+          echo 'e12e606a324c41a8dcc4993ec62ce90b7e8eb0708f3a009e599da52c449f1598  '$OUT | sha256sum -c -
           echo "Verifying size..."
           SIZE=$(stat -c%s "$OUT")
-          test "$SIZE" = '86283686' || { echo "Size mismatch: $SIZE"; exit 1; }
+          test "$SIZE" = '86286712' || { echo "Size mismatch: $SIZE"; exit 1; }
           echo "Asset ready: $SIZE bytes"
 
       - name: Write version manifest
@@ -39,24 +40,24 @@ jobs:
           cat > version.json <<'JSON'
           {
             "app": "莫屿",
-            "version": "0.1.0",
+            "version": "0.1.5",
             "channel": "stable",
             "homepage": "https://moiyu.top",
             "downloadPage": "https://moiyu.top/download.html",
             "minSchema": 3,
             "notes": [
-              "v0.1 stable：修复空白新章丢稿、全书审阅死锁、规范TXT导出、AI失败缓存、缓存签名、模型切换越权等",
-              "统一显示版本为 0.1.0；重做版本与更新面板；下载进度可见"
+              "v0.1.5：沉淀乱码根治（按码点切块 + 回写清洗 + 存量重扫）；核验精读三档差异",
+              "全书审阅/沉淀完成后新增全屏激励用语；修正内置更新源到 v0.1.5"
             ],
             "mirrors": [
-              "https://gh-proxy.com/https://github.com/CCAoB/HXG/releases/download/v0.1/moyu-0.1.exe",
-              "https://ghfast.top/https://github.com/CCAoB/HXG/releases/download/v0.1/moyu-0.1.exe"
+              "https://gh-proxy.com/https://github.com/CCAoB/HXG/releases/download/v0.1.5/moyu-0.1.5.exe",
+              "https://ghfast.top/https://github.com/CCAoB/HXG/releases/download/v0.1.5/moyu-0.1.5.exe"
             ],
             "artifact": {
-              "name": "moyu-0.1.exe",
-              "url": "moyu-0.1.exe",
-              "sha256": "69fe993d68387e3c2b9f391c96e6b262fa930507bcefe89fbd70c95e236fa121",
-              "size": 86283686
+              "name": "moyu-0.1.5.exe",
+              "url": "moyu-0.1.5.exe",
+              "sha256": "e12e606a324c41a8dcc4993ec62ce90b7e8eb0708f3a009e599da52c449f1598",
+              "size": 86286712
             }
           }
           JSON
@@ -65,11 +66,11 @@ jobs:
       - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1
-          name: 莫屿 v0.1 stable
+          tag_name: v0.1.5
+          name: 莫屿 v0.1.5
           body_path: RELEASE_NOTES.md
           files: |
-            moyu-0.1.exe
+            moyu-0.1.5.exe
             version.json
           generate_release_notes: false
           fail_on_unmatched_files: true
